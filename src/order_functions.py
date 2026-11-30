@@ -6,6 +6,7 @@ from potpourri3d import MeshHeatMethodDistanceSolver, EdgeFlipGeodesicSolver
 from src.consts import HEAT_COEFFICIENT, EPSILON, ALPHA
 from src.shapeop import edge_basis, shapeop, shape_operator_ftf
 from src.utils import least_squares_with_equality
+from src.validation import validate_no_branching
 
 
 def compute_row_column_order(mesh: tm.Trimesh, origin: int) -> tuple[tm.Trimesh, np.ndarray, np.ndarray, np.ndarray]:
@@ -26,9 +27,13 @@ def compute_row_column_order(mesh: tm.Trimesh, origin: int) -> tuple[tm.Trimesh,
                 the mesh
             - geodesic_path ((n, 3), float): the points of the geodesic path from the origin to the distance-field
                 maximum, used to cut the mesh
+
+    Raises:
+        NotImplementedError: if the mesh branches with respect to the seed point (see `validate_no_branching`)
     """
     distance_solver = MeshHeatMethodDistanceSolver(mesh.vertices, mesh.faces, t_coef=HEAT_COEFFICIENT)
     distance_field = distance_solver.compute_distance(origin)
+    validate_no_branching(mesh, distance_field, origin)
 
     path_solver = EdgeFlipGeodesicSolver(mesh.vertices, mesh.faces)
     geodesic_path = path_solver.find_geodesic_path(origin, np.argmax(distance_field))

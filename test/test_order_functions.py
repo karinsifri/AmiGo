@@ -1,7 +1,16 @@
 import numpy as np
+import pytest
 import trimesh as tm
 
-from src.order_functions import find_edges_from_points, get_path_condition
+from src.order_functions import compute_row_column_order, find_edges_from_points, get_path_condition
+
+
+def test_compute_row_column_order_branching():
+    """ Test that computing the order functions on a branching mesh raises before cutting the mesh """
+    torus = tm.creation.torus(major_radius=2.0, minor_radius=0.7)
+
+    with pytest.raises(NotImplementedError):
+        compute_row_column_order(torus, 0)
 
 
 def test_find_edges_from_points():
