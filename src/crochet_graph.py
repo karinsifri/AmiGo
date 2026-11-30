@@ -6,7 +6,7 @@ import trimesh as tm
 from fastdtw import fastdtw
 from scipy.spatial.distance import euclidean
 
-from src.consts import CREASE_ALIGNMENT_THRESHOLD, CREASE_CURVATURE_THRESHOLD, EPSILON
+from src.consts import CREASE_ALIGNMENT_THRESHOLD, CREASE_CURVATURE_THRESHOLD, EPSILON, MIN_ROWS
 from src.shapeop import shape_operator_ftf
 
 
@@ -110,7 +110,14 @@ def calculate_crochet_graph_vertices(mesh: tm.Trimesh, row_order: np.ndarray, co
     Returns:
         A list of length ``n_rows`` where ``result[i]`` is an ``(k_i, 3)`` float array of
         3D stitch positions belonging to the i-th row (u-index i).
+
+    Raises:
+        ValueError: if the stitch size is too large to fit at least ``MIN_ROWS`` rows along ``row_order``
     """
+    if row_order.max() / stitch_size < MIN_ROWS:
+        raise ValueError(f"Stitch size {stitch_size} is too large for the mesh: it fits fewer than {MIN_ROWS} rows "
+                         f"along a maximal row order of {row_order.max():.4f}")
+
     grid_u, grid_v = np.meshgrid(np.arange(0, row_order.max(), stitch_size),
                                  np.arange(0, column_order.max(), stitch_size))
     u_grid_idx = np.tile(np.arange(grid_u.shape[1]), grid_u.shape[0])
