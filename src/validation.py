@@ -5,7 +5,7 @@ import scipy.sparse as sp
 from scipy.sparse.csgraph import connected_components
 import trimesh as tm
 
-from src.branching import find_saddle_points, get_vertex_sign_changes
+from src.branching import find_saddle_points
 from src.consts import EPSILON
 
 
@@ -94,27 +94,22 @@ def validate_no_branching(mesh: tm.Trimesh, distance_field: np.ndarray, origin: 
     """ Check that the distance field from the seed point does not branch, as branching meshes are not supported yet.
 
     A single crochet graph can only cover the mesh when the isolines of the distance field never split or merge, meaning
-    the field has no saddle points, and its only extrema are the seed point (the minimum) and a single maximum, which
-    will be the last row.
+    the field has no saddle points. On a closed manifold mesh, the extrema minus the saddles (counted with their
+    multiplicity) sum to the Euler characteristic, so a field without saddles has exactly two extrema - the seed point
+    and a single maximum, which will be the last row - and the mesh has genus 0.
 
     Args:
-        mesh: a closed Trimesh object
+        mesh: a closed manifold Trimesh object
         distance_field ((v,), float): the geodesic distance from the seed point to every vertex of the mesh
         origin: the index of the seed vertex
 
     Raises:
-        NotImplementedError: if the distance field has saddle points, or extrema other than the seed and one maximum
+        NotImplementedError: if the distance field has saddle points
     """
     saddle_count = np.count_nonzero(find_saddle_points(mesh, distance_field))
     if saddle_count > 0:
         raise NotImplementedError(f"Branching meshes are not supported yet: the distance field from seed {origin} has "
                                   f"{saddle_count} saddle points")
-
-    extrema = np.flatnonzero(get_vertex_sign_changes(mesh, distance_field) == 0)
-    if len(extrema) != 2 or origin not in extrema:
-        raise NotImplementedError(f"Branching meshes are not supported yet: the distance field from seed {origin} has "
-                                  f"extrema at vertices {extrema.tolist()}, expected only the seed and a single "
-                                  f"maximum")
 
 
 def _count_non_manifold_vertices(mesh: tm.Trimesh) -> int:
