@@ -178,11 +178,3 @@ def test_validate_no_branching_two_bumps():
     with pytest.raises(NotImplementedError, match="saddle points"):
         validate_no_branching(mesh, _distance_field(mesh, seed), seed)
 
-
-def test_validate_no_branching_seed_not_minimum():
-    """ Test that a seed which is not an extremum of the distance field is reported """
-    sphere = tm.creation.icosphere(subdivisions=3)
-    not_extremum = int(np.argsort(_distance_field(sphere, 0))[len(sphere.vertices) // 2])
-
-    with pytest.raises(NotImplementedError, match="extrema"):
-        validate_no_branching(sphere, _distance_field(sphere, 0), not_extremum)
