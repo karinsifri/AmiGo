@@ -43,8 +43,12 @@ def validate_mesh(mesh: tm.Trimesh) -> tm.Trimesh:
         raise ValueError(f"The mesh has {np.count_nonzero(degenerate)} degenerate (zero area) faces")
 
     if not mesh.is_watertight:
-        raise ValueError("The mesh is not watertight - it must be a closed surface. If the mesh looks closed, it may "
-                         "contain duplicate vertices along a seam that should be merged")
+        merged = mesh.copy()
+        merged.merge_vertices(merge_tex=True, merge_norm=True)
+        if merged.is_watertight:
+            raise ValueError("The mesh is not watertight because it has duplicate vertices along a seam - merge them "
+                             "to close the surface")
+        raise ValueError("The mesh is not watertight - it has holes, but it must be a closed surface")
 
     non_manifold_count = _count_non_manifold_vertices(mesh)
     if non_manifold_count > 0:

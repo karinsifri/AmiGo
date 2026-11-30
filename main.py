@@ -9,8 +9,8 @@ from plots import (
     plot_stitch_rows,
     plot_final_instructions,
 )
-from preprocess.cmcf import smooth_craters
-from preprocess.scale import set_surface_area_to_one
+from src.preprocess.cmcf import smooth_craters
+from src.preprocess.scale import set_surface_area_to_one
 from src.config import PipelineConfig, parse_config
 from src.crochet_graph import get_crochet_graph
 from src.instructions.create_instructions import create_final_instructions, get_row_stitch_sequences, \

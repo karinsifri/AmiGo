@@ -73,8 +73,17 @@ def test_validate_mesh_degenerate_face(sphere):
 
 def test_validate_mesh_open(sphere):
     """ Test that a mesh with a hole is rejected """
-    with pytest.raises(ValueError, match="not watertight"):
+    with pytest.raises(ValueError, match="has holes"):
         validate_mesh(tm.Trimesh(sphere.vertices, sphere.faces[1:], process=False))
+
+
+def test_validate_mesh_split_seam(sphere):
+    """ Test that a closed mesh whose faces do not share vertices is rejected as having duplicate seam vertices """
+    split_vertices = sphere.vertices[sphere.faces].reshape(-1, 3)
+    split_faces = np.arange(len(split_vertices)).reshape(-1, 3)
+
+    with pytest.raises(ValueError, match="duplicate vertices"):
+        validate_mesh(tm.Trimesh(split_vertices, split_faces, process=False))
 
 
 def test_validate_mesh_non_manifold_vertex():
