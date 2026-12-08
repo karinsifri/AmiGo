@@ -9,18 +9,22 @@ from plots import (
     plot_stitch_rows,
     plot_final_instructions,
 )
-from preprocess.cmcf import smooth_craters
-from preprocess.scale import set_surface_area_to_one
+from src.preprocess.cmcf import smooth_craters
+from src.preprocess.scale import set_surface_area_to_one
 from src.config import PipelineConfig, parse_config
 from src.crochet_graph import get_crochet_graph
 from src.instructions.create_instructions import create_final_instructions, get_row_stitch_sequences, \
     get_folded_rows
 from src.order_functions import compute_row_column_order
+from src.validation import validate_mesh, validate_seed, validate_stitch_size
 
 
 def run_pipeline(config: PipelineConfig) -> str:
     """Run the pipeline end to end, displaying each intermediate plot, and return the final instructions."""
-    mesh = tm.load_mesh(config.mesh_path)
+    validate_stitch_size(config.stitch_size)
+
+    mesh = tm.load_mesh(config.mesh_path, process=False)
+    mesh = validate_mesh(mesh)
 
     mesh = set_surface_area_to_one(mesh)
     mesh = smooth_craters(mesh)
@@ -32,6 +36,7 @@ def run_pipeline(config: PipelineConfig) -> str:
         if not picked_vert:
             raise RuntimeError("No seed vertex was picked")
         seed = picked_vert[-1]
+    validate_seed(mesh, seed)
 
     cut_mesh, row_order, column_order, path = compute_row_column_order(mesh, seed)
 

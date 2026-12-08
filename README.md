@@ -56,31 +56,26 @@ python main.py --mesh_path meshes/zzmushroom_josh_r.obj --seed 82 --stitch_size 
 Run `python main.py --help` for the full list of options, or `--print_config` to see the
 fully resolved configuration without running the pipeline.
 
+### Input requirements
+
+The pipeline validates its input and stops with an error if any of these do not hold:
+
+- **Mesh**: a closed (watertight), manifold, single-component triangle mesh with finite coordinates, no
+  degenerate faces and no vertices outside a face. A mesh with inverted or inconsistent face orientation is
+  re-oriented automatically, with a warning. The mesh is loaded as-is, without merging duplicate vertices.
+- **Seed**: the index of a vertex in the mesh file, or a negative value to pick it interactively.
+- **Stitch size**: a positive number, small enough to fit at least 3 rows on the mesh (the mesh is scaled to a
+  surface area of 1 before sampling).
+- **No branching**: the geodesic distance from the seed must have no saddle points and a single maximum. Meshes that
+  branch with respect to the chosen seed raise a `NotImplementedError` until branching is supported.
+
 ## Citation
 If you find this code useful, please cite our paper:
 
 
 ```bibtex
-@inproceedings{10.1145/3559400.3562005,
-author = {Edelstein, Michal and Peleg, Hila and Itzhaky, Shachar and Ben-Chen, Mirela},
-title = {AmiGo: Computational Design of Amigurumi Crochet Patterns},
-year = {2022},
-isbn = {9781450398725},
-publisher = {Association for Computing Machinery},
-address = {New York, NY, USA},
-url = {https://doi.org/10.1145/3559400.3562005},
-doi = {10.1145/3559400.3562005},
-booktitle = {Proceedings of the 7th Annual ACM Symposium on Computational Fabrication},
-articleno = {5},
-numpages = {11},
-keywords = {geometry processing, crochet, computational knitting},
-location = {Seattle, WA, USA},
-series = {SCF '22}
-}
-```
-
-```bibtex
-@inproceedings{Edelstein_2022, series={SCF ’22},
+@inproceedings{Edelstein_2022,
+   series={SCF ’22},
    title={AmiGo: Computational Design of Amigurumi Crochet Patterns},
    url={http://dx.doi.org/10.1145/3559400.3562005},
    DOI={10.1145/3559400.3562005},
@@ -90,6 +85,22 @@ series = {SCF '22}
    year={2022},
    month=Oct, pages={1–11},
    collection={SCF ’22} }
+```
+
+```bibtex
+@inproceedings{bridges2024:369,
+  author      = {Chen, Mirela Ben and Edelstein, Michal},
+  title       = {Amigurumi Crochet Patterns from Geodesic Distances},
+  pages       = {369--372},
+  booktitle   = {Proceedings of Bridges 2024: Mathematics, Art, Music, Architecture, Culture},
+  year        = {2024},
+  editor      = {Verrill, Helena and Kattchee, Karl and Gould, S. Louise and Torrence, Eve},
+  isbn        = {978-1-938664-49-6},
+  issn        = {1099-6702},
+  publisher   = {Tessellations Publishing},
+  address     = {Phoenix, Arizona},
+  url         = {http://archive.bridgesmathart.org/2024/bridges2024-369.html}
+}
 ```
 
 ## License
