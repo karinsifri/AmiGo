@@ -56,6 +56,19 @@ python main.py --mesh_path meshes/zzmushroom_josh_r.obj --seed 82 --stitch_size 
 Run `python main.py --help` for the full list of options, or `--print_config` to see the
 fully resolved configuration without running the pipeline.
 
+### Input requirements
+
+The pipeline validates its input and stops with an error if any of these do not hold:
+
+- **Mesh**: a closed (watertight), manifold, single-component triangle mesh with finite coordinates, no
+  degenerate faces and no vertices outside a face. A mesh with inverted or inconsistent face orientation is
+  re-oriented automatically, with a warning. The mesh is loaded as-is, without merging duplicate vertices.
+- **Seed**: the index of a vertex in the mesh file, or a negative value to pick it interactively.
+- **Stitch size**: a positive number, small enough to fit at least 3 rows on the mesh (the mesh is scaled to a
+  surface area of 1 before sampling).
+- **No branching**: the geodesic distance from the seed must have no saddle points and a single maximum. Meshes that
+  branch with respect to the chosen seed raise a `NotImplementedError` until branching is supported.
+
 ## Citation
 If you find this code useful, please cite our paper:
 
